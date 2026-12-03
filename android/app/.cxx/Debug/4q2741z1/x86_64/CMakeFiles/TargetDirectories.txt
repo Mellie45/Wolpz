@@ -1,0 +1,2 @@
+/Users/melcolton/Documents/Voiced/android/app/.cxx/Debug/4q2741z1/x86_64/CMakeFiles/edit_cache.dir
+/Users/melcolton/Documents/Voiced/android/app/.cxx/Debug/4q2741z1/x86_64/CMakeFiles/rebuild_cache.dir
