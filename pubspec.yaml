@@ -2,7 +2,7 @@ name: wolpz
 description: "A new Flutter project."
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 
-version: 2.2.2+8
+version: 2.1.0+5
 
 environment:
   sdk: '>=3.4.3 <4.0.0'
@@ -14,33 +14,35 @@ dependencies:
     sdk: flutter
 
   cupertino_icons: ^1.0.6
-  image_picker: ^1.2.0
-  permission_handler: ^12.0.1
-  shared_preferences: ^2.5.3
-  country_flags: ^4.1.0
-  speech_to_text: ^7.3.0
-  file_picker: ^10.3.3
+  image_picker: ^1.2.4
+  permission_handler: ^13.0.2
+  shared_preferences: ^2.5.6
+  country_flags: ^4.1.2
+  speech_to_text: ^7.5.0
+  file_picker: ^13.4.1
   flutter_tts: ^4.2.3
   provider: ^6.1.5+1
   flutter_spinkit: ^5.2.2
-  flutter_image_compress: ^2.3.0
-  path_provider: ^2.1.4
+  flutter_image_compress: ^2.5.1
+  path_provider: ^2.1.6
   path: ^1.9.0
-  flutter_native_splash: ^2.4.7
+  flutter_native_splash: ^2.4.8
   flutter_launcher_icons: ^0.14.4
-  fluttertoast: ^9.0.0
-  firebase_core: ^4.2.1
-  firebase_app_check: ^0.4.1+2
-  firebase_ai: ^3.5.0
-  firebase_auth: ^6.1.2
-  cloud_firestore: ^6.1.0
-  introduction_screen: ^4.0.0
-  purchases_flutter: ^9.12.2
-  cloud_functions: ^6.0.4
-  url_launcher: ^6.3.2
-  device_info_plus: ^12.3.0
-  flutter_secure_storage: ^10.0.0
-  share_plus: ^12.0.1
+  fluttertoast: ^10.0.3
+  firebase_core: ^5.2.0
+  firebase_app_check: ^0.5.2
+  firebase_ai: ^5.2.0
+  firebase_auth: ^7.1.0
+  cloud_firestore: ^7.2.0
+  introduction_screen: ^5.0.1
+  purchases_flutter: ^12.1.0
+  cloud_functions: ^7.1.0
+  url_launcher: ^6.3.3
+  device_info_plus: ^13.3.0
+  flutter_secure_storage: ^11.2.0
+  share_plus: ^13.3.1
+  material_ui: ^1.12.0
+  cupertino_ui: ^1.1.7
   audio_session: ^0.2.2
 
 flutter_native_splash:
@@ -49,7 +51,6 @@ flutter_native_splash:
   web: false
 
   color: "#ff4000"
-  color_dark: "#ff4000"
   color_dark_ios: "#ff4000"
   image: "assets/splash_logo.png"
   image_ios: "assets/adaptive_eye_white_ios.png"
@@ -57,7 +58,6 @@ flutter_native_splash:
   android_12:
     color: "#ff4000"
     image: "assets/splash_logo.png"
-    icon_background_color: "#ff4000"
 
 flutter_launcher_icons:
   ios: true

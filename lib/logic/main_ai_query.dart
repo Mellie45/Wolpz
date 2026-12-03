@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:firebase_ai/firebase_ai.dart';
 import 'package:cloud_functions/cloud_functions.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:wolpz/data_classes/json_schema.dart';
 import '../data_classes/label_model.dart';
@@ -78,7 +78,7 @@ class MainAiQuery {
       SafetySetting(HarmCategory.harassment, HarmBlockThreshold.high, null),
     ];
 
-    model = FirebaseAI.vertexAI().generativeModel(
+    model = FirebaseAI.agentPlatform().generativeModel(
       model: modelID,
       safetySettings: safetySettings,
       generationConfig: GenerationConfig(
