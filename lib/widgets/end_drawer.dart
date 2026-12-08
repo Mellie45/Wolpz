@@ -1,9 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:wolpz/display/about_wolpz.dart';
 import 'package:wolpz/display/manage_sub_screen.dart';
 import 'package:wolpz/display/remove_account_screen.dart';
 import 'package:wolpz/display/terms_and_privacy_screen.dart';
-import 'package:wolpz/display/walkthrough_screen.dart';
 import 'package:wolpz/support_files/share_app_option.dart';
 import '../l10n/app_localizations.dart';
 import '../support_files/constants.dart';
@@ -47,7 +46,7 @@ class _EndDrawerState extends State<EndDrawer> {
             child: Text(
 
               //TODO: Update this with EVERY release
-              'Wolpz Version 1.0.0',
+              'Wolpz Version 1.0.1',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: kDarkBlue,
                 letterSpacing: 1.0,
@@ -125,7 +124,7 @@ class _EndDrawerState extends State<EndDrawer> {
           ),
 
           ListTile(
-            leading: const ExcludeSemantics(child: const Icon(Icons.language, color: kDarkBlue, size: 30,)),
+            leading: const ExcludeSemantics(child: Icon(Icons.language, color: kDarkBlue, size: 30,)),
             title: Text(AppLocalizations.of(context)!.drawerLanguage,
               style: Theme.of(context).textTheme.bodyMedium,
             ),
@@ -160,26 +159,6 @@ class _EndDrawerState extends State<EndDrawer> {
               Navigator.of(context).pop();
               Navigator.push(context, MaterialPageRoute(
                 builder: (context) => const ManageSubscriptionScreen(),
-              ),
-              );
-            },
-          ),
-
-          ListTile(
-            dense: true,
-            minLeadingWidth: 20,
-            leading: const ExcludeSemantics(
-              child: Icon(
-                Icons.credit_card_off_outlined,
-                size: 30,
-                color: kDarkBlue,
-              ),
-            ),
-            title: Text('Walkthrough', style: Theme.of(context).textTheme.bodyMedium,),
-            onTap: () {
-              Navigator.of(context).pop();
-              Navigator.push(context, MaterialPageRoute(
-                builder: (context) => WalkthroughScreen(prefs: widget.prefs),
               ),
               );
             },

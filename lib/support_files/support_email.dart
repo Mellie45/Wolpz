@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../l10n/app_localizations.dart';
 
 Future<void> sendSupportEmail(BuildContext context) async {
@@ -25,25 +25,27 @@ Future<void> sendSupportEmail(BuildContext context) async {
     debugPrint('Error getting device info: $e');
   }
 
-  final String userPrompt = AppLocalizations.of(context)?.supportEmailBody?? 'Please describe your issue here...';
+  if (context.mounted) {
+    final String userPrompt = AppLocalizations.of(context)?.supportEmailBody?? 'Please describe your issue here...';
 
-  final String body = '$userPrompt\n\n'
-      '--------------------------\n'
-      'TECHNICAL DATA (Internal Use Only):\n'
-      'App Version: 1.0.0\n'
-      'Device: $deviceDetail';
+    final String body = '$userPrompt\n\n'
+        '--------------------------\n'
+        'TECHNICAL DATA (Internal Use Only):\n'
+        'App Version: 1.0.0\n'
+        'Device: $deviceDetail';
 
-  final Uri emailLaunchUri = Uri.parse(
-    'mailto:$email?subject=${Uri.encodeComponent(subject)}&body=${Uri.encodeComponent(body)}',
-  );
+    final Uri emailLaunchUri = Uri.parse(
+      'mailto:$email?subject=${Uri.encodeComponent(subject)}&body=${Uri.encodeComponent(body)}',
+    );
 
-  if (await canLaunchUrl(emailLaunchUri)) {
-    await launchUrl(
+    if (await canLaunchUrl(emailLaunchUri)) {
+      await launchUrl(
         emailLaunchUri,
         mode: LaunchMode.externalApplication,
-    );
-  } else {
-    debugPrint('Could not launch email app');
+      );
+    } else {
+      debugPrint('Could not launch email app');
 
+    }
   }
 }

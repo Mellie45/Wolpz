@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:share_plus/share_plus.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:wolpz/l10n/app_localizations.dart';
 
 Future<void> shareWolpz(BuildContext context) async {

@@ -1,5 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -30,54 +30,56 @@ class _LaunchScreenState extends State<LaunchScreen> {
   bool visible = false;
   String userName = '';
   int remainingUses = 0;
+  int monthlyUses = 0;
   bool isSubscribed = false;
   bool _isCheckingLimit = false;
   late DeviceService deviceService;
 
-
-  void setVisibility() async {
+  void setVisibility() {
     Future.delayed(const Duration(milliseconds: 200)).then((_) {
-      setState(() => visible = true);
+      if (mounted) {
+        setState(() => visible = true);
+      }
     });
   }
 
   void _handleUserData() {
     final user = widget.user;
-    setState(() {
-      userName = user.firstName;
-      remainingUses = user.freeUsesRemaining!;
-      widget.prefs.setString('user_first_name', userName);
-    });
-    debugPrint('The uses remaining for $userName are $remainingUses');
-
-    if (user.isSubscribed) {
-      setState(() => isSubscribed = true);
-    }
+    userName = user.firstName;
+    remainingUses = user.freeUsesRemaining ?? 0;
+    monthlyUses = user.monthlyUsesRemaining ?? 0;
+    isSubscribed = user.isSubscribed;
+    widget.prefs.setString('user_first_name', userName);
+    debugPrint(
+      'Uses remaining for $userName — free: $remainingUses, monthly: $monthlyUses, subscribed: $isSubscribed',
+    );
   }
 
   @override
   void initState() {
     super.initState();
     deviceService = DeviceService();
+    _handleUserData();
     setVisibility();
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final localProvider = Provider.of<LocaleProvider>(context, listen: false);
       if (localProvider.locationCode.isNotEmpty) {}
     });
 
     Purchases.addCustomerInfoUpdateListener((customerInfo) {
-      final bool updatedStatus = customerInfo.entitlements.all['pro_access']?.isActive ?? false;
-      if (updatedStatus != widget.user.isSubscribed) {
-
-        if (mounted) {
-          setState(() => isSubscribed = updatedStatus);
-          debugPrint("LaunchScreen: Pro status verified with 'pro_access' as $updatedStatus");
-        }
+      final bool updatedStatus =
+          customerInfo.entitlements.all['pro_access']?.isActive ?? false;
+      if (updatedStatus != isSubscribed && mounted) {
+        setState(() => isSubscribed = updatedStatus);
+        debugPrint(
+          "LaunchScreen: Pro status verified with 'pro_access' as $updatedStatus",
+        );
       }
     });
   }
 
-  void _handleMainButtonTap() async {
+  Future<void> _handleMainButtonTap() async {
     setState(() => _isCheckingLimit = true);
 
     try {
@@ -87,43 +89,45 @@ class _LaunchScreenState extends State<LaunchScreen> {
           .get();
 
       final freshUser = WolpzUser.fromDocument(freshDoc);
+      final int freeCredits = freshUser.freeUsesRemaining ?? 0;
+      final int monthlyCredits = freshUser.monthlyUsesRemaining ?? 0;
 
       if (mounted) {
         setState(() {
-          remainingUses = freshUser.freeUsesRemaining ?? 0;
+          remainingUses = freeCredits;
+          monthlyUses = monthlyCredits;
           isSubscribed = freshUser.isSubscribed;
         });
       }
-      
-      final int credits = freshUser.freeUsesRemaining ?? 0;
-      // 1.Hardware Limit Check
-      bool isDeviceBlocked = await deviceService.hasAlreadyUsedFreeTier();
+
+      // 1. Hardware Limit Check
+      final bool isDeviceBlocked = await deviceService.hasAlreadyUsedFreeTier();
 
       await Future.delayed(const Duration(milliseconds: 400));
-      if (isDeviceBlocked && !freshUser.isSubscribed && credits <= 0) {
+      if (isDeviceBlocked && !freshUser.isSubscribed && freeCredits <= 0) {
         if (mounted) {
           setState(() => _isCheckingLimit = false);
           showDeviceLimitDialog(context);
         }
         return;
       }
-      // 2. Guard: Check Account-level access. If they have a sub or remaining uses, let them through.
-      if (freshUser.isSubscribed || credits > 0) {
-        debugPrint('======== LaunchScreen: user is subscribed and allowed ========');
+
+      // 2. Guard: Check Account-level access (Pro monthly credits or free credits)
+      if ((freshUser.isSubscribed && monthlyCredits > 0) || freeCredits > 0) {
+        debugPrint('======== LaunchScreen: user is allowed ========');
         if (mounted) {
           setState(() => _isCheckingLimit = false);
           await Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (context) => ImageSelection(
-                user: freshUser,
-              ),
+              builder: (context) => ImageSelection(user: freshUser),
             ),
           );
         }
         return;
       }
-      // 3. Fallback to Paywall
+
+      // 3. Fallback to Paywall (either unsubscribed with 0 free uses, or monthly quota exhausted)
       if (mounted) {
         setState(() => _isCheckingLimit = false);
         Navigator.push(
@@ -134,8 +138,6 @@ class _LaunchScreenState extends State<LaunchScreen> {
     } catch (e) {
       debugPrint("Error in button tap: $e");
     } finally {
-      // 4. Final Safety: If for any reason we are still on this screen and
-      // loading is true, turn it off.
       if (mounted && _isCheckingLimit) {
         setState(() => _isCheckingLimit = false);
       }
@@ -144,155 +146,211 @@ class _LaunchScreenState extends State<LaunchScreen> {
 
   @override
   Widget build(BuildContext context) {
-    _handleUserData();
-    debugPrint('Building LaunchScreen for ${widget.user.firstName}');
-
-    // 1. Grab the value, but treat 'null' as a 'Loading/Initial' state (e.g., 5)
-    final int? rawCredits = widget.user.freeUsesRemaining;
-    // final int displayCredits = rawCredits ?? 5;
-
-    // 2. Strict check: Only flip to the prompt if we are CERTAIN they have 0
-    final bool isExactlyZero = rawCredits != null && rawCredits == 0;
-    final bool showSubscriptionPrompt = widget.user.isSubscribed || isExactlyZero;
-
-    final localizations = AppLocalizations.of(context);
-    //if (localizations == null) return const Scaffold();
+    final localizations = AppLocalizations.of(context)!;
 
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: kBackgroundTint,
         title: Text(
-          AppLocalizations.of(context)!.homeGreeting(userName),
-          style: Theme.of(context).textTheme.headlineMedium?.copyWith(color: kDarkBlue),
+          localizations.homeGreeting(userName),
+          style: Theme.of(context)
+              .textTheme
+              .headlineMedium
+              ?.copyWith(color: kDarkBlue),
         ),
       ),
       key: _scaffoldKey,
       endDrawer: EndDrawer(prefs: widget.prefs),
       backgroundColor: kBackgroundTint,
       resizeToAvoidBottomInset: false,
-      body: SafeArea(child: LayoutBuilder(builder: (context, constraints) {
-        return SingleChildScrollView(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: constraints.maxHeight),
-            child: IntrinsicHeight(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.start,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: <Widget>[
-                  Padding(
-                    padding: const EdgeInsets.only(top: 40.0, left: 22.0, right: 22.0, bottom: 12.0),
-                    child: Container(
-                      height: 200,
-                      decoration: const BoxDecoration(
-                          image: DecorationImage(
-                        image: AssetImage('assets/wolpz_full_logo_clear.png'),
-                        fit: BoxFit.contain,
-                      )),
-                    ),
-                  ),
-                  if (!isSubscribed)
-                  showSubscriptionPrompt
-                      ? Semantics(
-                    label: AppLocalizations.of(context)!.homeScreenSubscriptionPrompt,
-                    button: true,
-                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => const PaywallScreen())),
-                        child: GestureDetector(
-                          excludeFromSemantics: true,
-                            child: Text(AppLocalizations.of(context)!.homeScreenSubscriptionPrompt,
-                                style: Theme.of(context).textTheme.displayMedium?.copyWith(
-                                      color: kDarkBlue,
-                                      fontWeight: FontWeight.w900,
-                                    )),
-                            onTap: () {
-                              Navigator.push(context, MaterialPageRoute(builder: (context) => const PaywallScreen()));
-                            }),
-                      )
-                      : Text(AppLocalizations.of(context)!.homeScreenFreeUsesRemaining(remainingUses),
-                          style: Theme.of(context).textTheme.displayMedium?.copyWith(
-                                color: kDarkOrange,
+      body: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            return SingleChildScrollView(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                child: IntrinsicHeight(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: <Widget>[
+                      Padding(
+                        padding: const EdgeInsets.only(
+                          top: 40.0,
+                          left: 22.0,
+                          right: 22.0,
+                          bottom: 12.0,
+                        ),
+                        child: Container(
+                          height: 200,
+                          decoration: const BoxDecoration(
+                            image: DecorationImage(
+                              image: AssetImage(
+                                'assets/wolpz_full_logo_clear.png',
+                              ),
+                              fit: BoxFit.contain,
+                            ),
+                          ),
+                        ),
+                      ),
+                      if (isSubscribed)
+                        Text(
+                          localizations.homeScreenFreeUsesRemaining(monthlyUses),
+                          style: Theme.of(context)
+                              .textTheme
+                              .displayMedium
+                              ?.copyWith(
+                            color: kDarkOrange,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        )
+                      else if (remainingUses > 0)
+                        Text(
+                          localizations.homeScreenFreeUsesRemaining(remainingUses),
+                          style: Theme.of(context)
+                              .textTheme
+                              .displayMedium
+                              ?.copyWith(
+                            color: kDarkOrange,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        )
+                      else
+                        Semantics(
+                          label: localizations.homeScreenSubscriptionPrompt,
+                          button: true,
+                          onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => const PaywallScreen(),
+                            ),
+                          ),
+                          child: GestureDetector(
+                            excludeFromSemantics: true,
+                            onTap: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => const PaywallScreen(),
+                              ),
+                            ),
+                            child: Text(
+                              localizations.homeScreenSubscriptionPrompt,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .displayMedium
+                                  ?.copyWith(
+                                color: kDarkBlue,
                                 fontWeight: FontWeight.w900,
-                              )),
-                  const Spacer(),
-                  ExcludeSemantics(
-                    excluding: !visible,
-                    child: AnimatedOpacity(
-                      opacity: visible ? 1.0 : 0.0,
-                      duration: const Duration(milliseconds: 600),
-                      child: Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          Semantics(
-                            label: AppLocalizations.of(context)!.homeScreenMainButton,
-                            button: true,
-                            onTap: _isCheckingLimit ? null : () => _handleMainButtonTap(),
-                            child: GestureDetector(
-                              onTap: _isCheckingLimit ? null : () => _handleMainButtonTap(),
-                              child: Container(
-                                width: constraints.maxWidth * 0.75,
-                                height: constraints.maxWidth * 0.75,
-                                decoration: BoxDecoration(color: kDarkOrange, borderRadius: BorderRadius.circular(22.0)),
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Padding(
-                                      padding: const EdgeInsets.only(bottom: 12.0, top: 10.0),
-                                      child: Text(
-                                        textAlign: TextAlign.center,
-                                        AppLocalizations.of(context)!.homeScreenMainButton,
-                                        style: Theme.of(context).textTheme.headlineMedium?.copyWith(color: kBackgroundTint),
-                                      ),
-                                    ),
-                                    Expanded(
-                                        child: Padding(
-                                      padding: const EdgeInsets.only(bottom: 12.0),
-                                      child: FittedBox(
-                                        fit: BoxFit.contain,
-                                        child: Container(
-                                          padding: const EdgeInsets.all(20),
-                                          decoration: const BoxDecoration(
-                                            shape: BoxShape.circle,
-                                            color: kBackgroundTint,
-                                          ),
-                                          child: Stack(
-                                            alignment: Alignment.center,
-                                            children: [
-                                              Opacity(
-                                                opacity: _isCheckingLimit ? 0.0 : 1.0,
-                                                child: const Icon(
-                                                  Icons.camera_alt_outlined,
-                                                  color: kDarkOrange,
-                                                  size: 160,
-                                                ),
-                                              ),
-                                              if (_isCheckingLimit)
-                                                const SizedBox(
-                                                  height: 100.0,
-                                                  width: 100.0,
-                                                  child: CircularProgressIndicator(
-                                                    color: kDarkOrange,
-                                                    strokeWidth: 7.0,
-                                                  ),
-                                                ),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                    )),
-                                  ],
-                                ),
                               ),
                             ),
                           ),
-                        ],
+                        ),
+                      const Spacer(),
+                      ExcludeSemantics(
+                        excluding: !visible,
+                        child: AnimatedOpacity(
+                          opacity: visible ? 1.0 : 0.0,
+                          duration: const Duration(milliseconds: 600),
+                          child: Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              Semantics(
+                                label: localizations.homeScreenMainButton,
+                                button: true,
+                                onTap: _isCheckingLimit
+                                    ? null
+                                    : () => _handleMainButtonTap(),
+                                child: GestureDetector(
+                                  onTap: _isCheckingLimit
+                                      ? null
+                                      : () => _handleMainButtonTap(),
+                                  child: Container(
+                                    width: constraints.maxWidth * 0.75,
+                                    height: constraints.maxWidth * 0.75,
+                                    decoration: BoxDecoration(
+                                      color: kDarkOrange,
+                                      borderRadius: BorderRadius.circular(22.0),
+                                    ),
+                                    child: Column(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        Padding(
+                                          padding: const EdgeInsets.only(
+                                            bottom: 12.0,
+                                            top: 10.0,
+                                          ),
+                                          child: Text(
+                                            textAlign: TextAlign.center,
+                                            localizations.homeScreenMainButton,
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .headlineMedium
+                                                ?.copyWith(
+                                              color: kBackgroundTint,
+                                            ),
+                                          ),
+                                        ),
+                                        Expanded(
+                                          child: Padding(
+                                            padding: const EdgeInsets.only(
+                                              bottom: 12.0,
+                                            ),
+                                            child: FittedBox(
+                                              fit: BoxFit.contain,
+                                              child: Container(
+                                                padding:
+                                                const EdgeInsets.all(20),
+                                                decoration: const BoxDecoration(
+                                                  shape: BoxShape.circle,
+                                                  color: kBackgroundTint,
+                                                ),
+                                                child: Stack(
+                                                  alignment: Alignment.center,
+                                                  children: [
+                                                    Opacity(
+                                                      opacity: _isCheckingLimit
+                                                          ? 0.0
+                                                          : 1.0,
+                                                      child: const Icon(
+                                                        Icons.camera_alt_outlined,
+                                                        color: kDarkOrange,
+                                                        size: 160,
+                                                      ),
+                                                    ),
+                                                    if (_isCheckingLimit)
+                                                      const SizedBox(
+                                                        height: 100.0,
+                                                        width: 100.0,
+                                                        child:
+                                                        CircularProgressIndicator(
+                                                          color: kDarkOrange,
+                                                          strokeWidth: 7.0,
+                                                        ),
+                                                      ),
+                                                  ],
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
-                    ),
+                      const SizedBox(height: 20.0),
+                    ],
                   ),
-                  const SizedBox(height: 20.0),
-                ],
+                ),
               ),
-            ),
-          ),
-        );
-      })),
+            );
+          },
+        ),
+      ),
     );
   }
 }

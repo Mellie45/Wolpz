@@ -6,6 +6,8 @@ class WolpzUser {
   final String lastName;
   final String email;
   final int? freeUsesRemaining;
+  final int? monthlyUsesRemaining;
+  final DateTime? quotaResetDate;
   bool isSubscribed;
   final String? registeredDeviceId;
 
@@ -15,6 +17,8 @@ class WolpzUser {
     required this.lastName,
     required this.email,
     this.freeUsesRemaining,
+    this.monthlyUsesRemaining,
+    this.quotaResetDate,
     required this.isSubscribed,
     this.registeredDeviceId,
   });
@@ -25,23 +29,28 @@ class WolpzUser {
       'firstName': firstName,
       'lastName': lastName,
       'email': email,
+      'freeUsesRemaining': freeUsesRemaining,
+      'monthlyUsesRemaining': monthlyUsesRemaining,
+      'quotaResetDate': quotaResetDate != null
+          ? Timestamp.fromDate(quotaResetDate!)
+          : null,
       'isSubscribed': isSubscribed,
       'registeredDeviceId': registeredDeviceId,
     };
   }
 
   factory WolpzUser.fromJson(Map<String, dynamic> doc) {
-    WolpzUser user = WolpzUser(
+    return WolpzUser(
       userID: doc['userID'] as String? ?? '',
       firstName: doc['firstName'] as String? ?? '',
       lastName: doc['lastName'] as String? ?? '',
       email: doc['email'] as String? ?? '',
       freeUsesRemaining: (doc['freeUsesRemaining'] as num?)?.toInt() ?? 0,
+      monthlyUsesRemaining: (doc['monthlyUsesRemaining'] as num?)?.toInt() ?? 0,
+      quotaResetDate: (doc['quotaResetDate'] as Timestamp?)?.toDate(),
       isSubscribed: doc['isSubscribed'] as bool? ?? false,
-
-
+      registeredDeviceId: doc['registeredDeviceId'] as String?,
     );
-    return user;
   }
 
   factory WolpzUser.fromDocument(DocumentSnapshot doc) {
@@ -50,6 +59,6 @@ class WolpzUser {
 
   @override
   String toString() {
-    return 'VoicedUser(name: $firstName, email: $email)';
+    return 'WolpzUser(name: $firstName, email: $email, sub: $isSubscribed, monthly: $monthlyUsesRemaining)';
   }
 }

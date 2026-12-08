@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:wolpz/l10n/app_localizations.dart';
 import 'package:wolpz/user/login_options_screen.dart';
@@ -85,15 +85,14 @@ class _RemoveAccountScreenState extends State<RemoveAccountScreen> {
         padding: const EdgeInsets.symmetric(horizontal:36.0, vertical: 8.0),
         child: Column(
           children: [
-            const SizedBox(height: 24.0,),
             Container(
-              height: 136.0,
+              height: 130.0,
               decoration: const BoxDecoration(
                   image: DecorationImage(
                       image: AssetImage('assets/wolpz_full_logo_clear.png'),
                       fit: BoxFit.contain)),
             ),
-            const SizedBox(height: 24.0,),
+            const SizedBox(height: 18.0,),
             Text(textAlign: TextAlign.center,
                 AppLocalizations.of(context)!.removeAccountTitle.toUpperCase(),
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: kDarkOrange, fontWeight: FontWeight.bold)),
@@ -104,7 +103,7 @@ class _RemoveAccountScreenState extends State<RemoveAccountScreen> {
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: kDarkBlue)),
 
             Padding(
-              padding: const EdgeInsets.only(top: 48.0),
+              padding: const EdgeInsets.only(top: 18.0),
               child: Text(
                   textAlign: TextAlign.center,
                   AppLocalizations.of(context)!.removeAccountHeading,
@@ -113,14 +112,14 @@ class _RemoveAccountScreenState extends State<RemoveAccountScreen> {
 
 
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 12.0),
+              padding: const EdgeInsets.symmetric(vertical: 8.0),
               child: Text(
                   textAlign: TextAlign.center,
                   AppLocalizations.of(context)!.removeAccMessage,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: kDarkBlue)),
             ),
             const Spacer(),
-            SizedBox( width: 300.0, height: 60.0,
+            SizedBox( width: 300.0, height: 50.0,
               child: Semantics(
                 label: AppLocalizations.of(context)!.removeAccountCancelBtn,
                 button: true,
@@ -140,7 +139,7 @@ class _RemoveAccountScreenState extends State<RemoveAccountScreen> {
 
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 20.0),
-              child: SizedBox(width: 300.0, height: 60.0,
+              child: SizedBox(width: 300.0, height: 50.0,
                 child: Semantics(
                   label: AppLocalizations.of(context)!.removeAccountTitle,
                   button: true,
@@ -157,7 +156,6 @@ class _RemoveAccountScreenState extends State<RemoveAccountScreen> {
                 ),
               ),
             ),
-            const SizedBox(height: 8.0,),
           ],
         ),
       )),

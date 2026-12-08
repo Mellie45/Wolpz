@@ -1,6 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:wolpz/data_classes/wolpz_user.dart';
 import 'package:wolpz/support_files/constants.dart';
@@ -34,13 +34,16 @@ Future<void> addUserToFirebase(WolpzUser user, BuildContext context) async {
     if(!onValue) {
       await FirebaseFirestore.instance.collection('users').doc(user.userID).set(user.toJson());
     } else {
-      Fluttertoast.showToast(
-        msg: AppLocalizations.of(context)?.emailAlreadyInUse ?? 'Email already in use',
-        gravity: ToastGravity.CENTER,
-        backgroundColor: kDarkBlue,
-        textColor: Colors.white,
-        toastLength: Toast.LENGTH_LONG,
-      );
+      if (context.mounted) {
+        Fluttertoast.showToast(
+          msg: AppLocalizations.of(context)?.emailAlreadyInUse ?? 'Email already in use',
+          gravity: ToastGravity.CENTER,
+          backgroundColor: kDarkBlue,
+          textColor: Colors.white,
+          toastLength: Toast.LENGTH_LONG,
+        );
+
+      }
       debugPrint("user ${user.firstName} ${user.email} exists");
     }
 

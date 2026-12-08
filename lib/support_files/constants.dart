@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 const kBasicTextAlt = TextStyle(color: kDarkBlue, fontWeight: FontWeight.bold, fontSize: 66, );
 const kBackgroundTint = Color.fromRGBO(236, 242, 249, 1.0);

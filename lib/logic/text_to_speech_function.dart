@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'dart:math';
 import 'package:audio_session/audio_session.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:provider/provider.dart';
 import '../providers/locale_provider.dart';
